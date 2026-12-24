@@ -4,6 +4,7 @@ import '../../configs/domain/vpn_config.dart';
 import '../../diagnostics/data/app_log.dart';
 import '../data/subscription_parser.dart';
 import '../data/user_subscription.dart';
+import 'source_switches_provider.dart';
 
 class UserSubscriptionsState {
   const UserSubscriptionsState({
@@ -157,9 +158,11 @@ class UserSubscriptionsController extends Notifier<UserSubscriptionsState> {
 /// on one row does not rebuild every server in the app.
 final userConfigsProvider = Provider<List<VpnConfig>>((ref) {
   final subs = ref.watch(userSubscriptionsProvider.select((s) => s.items));
+  final off = ref.watch(sourceSwitchesProvider.select((s) => s.userOff));
   final seen = <String>{};
   return [
     for (final sub in subs)
+      if (!off.contains(sub.id))
       for (final uri in sub.uris)
         if (seen.add(uri))
           SubscriptionParser.toConfig(

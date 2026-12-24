@@ -121,6 +121,11 @@ class S {
         "On by default. Their servers are tested on Verna's server every "
             "day; switch off any you don't want.",
       );
+  String get subPoolName => _t('سرورهای اصلی ورنا', 'Verna main servers');
+  String get subPoolHint =>
+      _t('هر روز روی سرور ورنا تست می‌شوند', "Tested on Verna's server every day");
+  String get subKeepOne =>
+      _t('حداقل یک ساب باید روشن بماند', 'Keep at least one subscription on');
   String get subKindMixed => _t('ترکیبی', 'Mixed');
   String get subHealthy => _t('سالم', 'healthy');
   String get subOf => _t('از', 'of');
@@ -457,6 +462,11 @@ class S {
   String get clearCache => _t('پاک کردن کش', 'Clear cache');
   String get cacheCleared => _t('کش پاک شد', 'Cache cleared');
   String get telegramChannel => _t('کانال تلگرام', 'Telegram channel');
+  String get channelPromo =>
+      _t('کانفیگ‌های تازه هر روز تو کانال ما', 'Fresh configs every day in our channel');
+  String get channelJoin => _t('عضویت', 'Join');
+  String get channelMoreConfigs =>
+      _t('تو کانال کانفیگ‌های دیگه هم هست', 'More configs in our channel');
   String get appearance => _t('ظاهر', 'Appearance');
   String get connection => _t('اتصال', 'Connection');
   String get maintenance => _t('درباره و نگهداری', 'About & maintenance');

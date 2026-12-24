@@ -870,6 +870,7 @@ class TunnelService {
     List<VpnConfig> candidates, {
     bool userChose = false,
     String? preferredCountry,
+    bool Function(VpnConfig)? allowRemembered,
   }) async {
     if (_testing) {
       _testCancelled = true;
@@ -1057,7 +1058,9 @@ class TunnelService {
             // A remembered server in the wrong country is not a shortcut, it
             // is the app ignoring the request.
             if (wanted == null || config.countryCode.toUpperCase() == wanted)
-              config,
+              // Nor is one from a source the user has since switched off.
+              if (allowRemembered == null || allowRemembered(config))
+                config,
       ];
 
       // A plain TCP connect to each server, all at once. The core's own test
@@ -1721,7 +1724,15 @@ class TunnelService {
       final config = tags[tag];
       if (config != null) ranked.add((config: config, milliseconds: delay));
     });
-    ranked.sort((a, b) => a.milliseconds.compareTo(b.milliseconds));
+    // Plain-HTTP vless after the rest, as in [_reachable]: the probe fetches
+    // from Cloudflare, so a Cloudflare-fronted config answers fast whether or
+    // not it will carry anything once it is the tunnel.
+    ranked.sort((a, b) {
+      final pa = CandidateSelector.isPlainHttpVless(a.config) ? 1 : 0;
+      final pb = CandidateSelector.isPlainHttpVless(b.config) ? 1 : 0;
+      if (pa != pb) return pa.compareTo(pb);
+      return a.milliseconds.compareTo(b.milliseconds);
+    });
     return ranked;
   }
 
@@ -2309,8 +2320,17 @@ class TunnelService {
       }
     });
 
+    // Fastest first, except plain-HTTP vless: its handshake is with a
+    // Cloudflare edge, so it always looks fastest and almost never carries
+    // traffic from Iran (see [CandidateSelector.isPlainHttpVless]). Kept,
+    // only moved behind everything else that answered.
     final results = (await Future.wait(checks)).nonNulls.toList()
-      ..sort((a, b) => a.micros.compareTo(b.micros));
+      ..sort((a, b) {
+        final pa = CandidateSelector.isPlainHttpVless(a.config) ? 1 : 0;
+        final pb = CandidateSelector.isPlainHttpVless(b.config) ? 1 : 0;
+        if (pa != pb) return pa.compareTo(pb);
+        return a.micros.compareTo(b.micros);
+      });
     final live = results.map((r) => r.config).toList();
     // With [fallbackToAll], nothing reachable is read as "probably offline"
     // and the whole list comes back, which suits the server list. The connect

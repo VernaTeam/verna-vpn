@@ -5,6 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/palette.dart';
 import '../../diagnostics/data/app_log.dart';
+import '../../tunnel/data/channel_promo_store.dart';
+import '../../tunnel/presentation/channel_promo_dialog.dart';
 import '../data/update_checker.dart';
 import '../domain/app_release.dart';
 
@@ -34,7 +36,17 @@ class _UpdateGateState extends ConsumerState<UpdateGate> {
     // config fetch and possibly an auto-connect to get through, and an update
     // is not urgent enough to compete with either.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await Future<void>.delayed(const Duration(seconds: 4));
+      // The channel offer, when it is due, comes first and alone: a second
+      // dialog straight after it is one too many. The update is offered on
+      // the next launch instead, and the channel waits three days after that.
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      if (!mounted) return;
+      if (await ChannelPromoStore.due()) {
+        if (!mounted) return;
+        await showChannelPromoDialog(context, ref.read(stringsProvider));
+        return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 2500));
       if (!mounted) return;
       final release = (await UpdateChecker.check(
         persian: ref.read(stringsProvider).isFa,

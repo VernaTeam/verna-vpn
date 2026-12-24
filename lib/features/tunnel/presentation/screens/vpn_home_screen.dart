@@ -11,6 +11,7 @@ import '../../../../core/theme/palette.dart';
 import '../../../configs/presentation/providers/local_test_provider.dart';
 import '../../../map/presentation/world_map.dart';
 import '../format_rate.dart';
+import '../../../configs/data/config_actions.dart';
 import '../../../stats/data/protected_time_store.dart';
 import '../../domain/tunnel_snapshot.dart';
 import '../providers/own_ip_provider.dart';
@@ -1799,6 +1800,29 @@ class _FailureCard extends ConsumerWidget {
                       color: c.textSecondary,
                       fontSize: 11,
                       height: 1.45,
+                    ),
+                  ),
+                ],
+                // Where else to look when no server worked. Not for a refused
+                // permission or a phone with no network: the channel does not
+                // fix either.
+                if (snapshot.failure != TunnelFailure.permissionDenied &&
+                    snapshot.failure != TunnelFailure.permissionBlocked &&
+                    snapshot.failure != TunnelFailure.noInternet) ...[
+                  const SizedBox(height: 6),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => ConfigActions.openTelegram('Verna_VPN'),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text(
+                        strings.channelMoreConfigs,
+                        style: TextStyle(
+                          color: c.accent,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
                 ],

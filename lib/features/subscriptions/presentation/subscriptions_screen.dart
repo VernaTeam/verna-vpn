@@ -9,7 +9,9 @@ import '../../configs/presentation/providers/local_test_provider.dart';
 import '../../tunnel/presentation/providers/tunnel_provider.dart';
 import '../data/builtin_subscription.dart';
 import '../data/user_subscription.dart';
+import '../../configs/presentation/providers/configs_provider.dart';
 import 'builtin_subscriptions_provider.dart';
+import 'source_switches_provider.dart';
 import 'user_subscriptions_provider.dart';
 
 /// Every subscription behind the server list: Verna's own lists, on by
@@ -62,6 +64,8 @@ class SubscriptionsScreen extends ConsumerWidget {
               style: TextStyle(color: c.textMuted, fontSize: 12, height: 1.6),
             ),
             const SizedBox(height: 12),
+            const _PoolRow(),
+            const SizedBox(height: 10),
             if (builtIn.items.isEmpty)
               _Notice(
                 text: builtIn.loading ? s.subBuiltInLoading : s.subBuiltInFailed,
@@ -260,9 +264,98 @@ class _BuiltInRow extends ConsumerWidget {
           Switch(
             value: enabled,
             activeTrackColor: c.accent,
-            onChanged: (on) => ref
-                .read(builtInSubscriptionsProvider.notifier)
-                .setEnabled(sub.id, on),
+            onChanged: (on) {
+              if (!on && !mayTurnOff(context, ref)) return;
+              ref
+                  .read(builtInSubscriptionsProvider.notifier)
+                  .setEnabled(sub.id, on);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Whether one more source may be switched off. The last one may not: with
+/// nothing on, there is nothing to test and nothing to connect to.
+bool mayTurnOff(BuildContext context, WidgetRef ref) {
+  final switches = ref.read(sourceSwitchesProvider);
+  final builtIn = ref.read(builtInSubscriptionsProvider);
+  final mine = ref.read(userSubscriptionsProvider).items;
+  final on = (switches.poolOn ? 1 : 0) +
+      builtIn.items.where((sub) => builtIn.isEnabled(sub.id)).length +
+      mine.where((sub) => !switches.userOff.contains(sub.id)).length;
+  if (on > 1) return true;
+  ScaffoldMessenger.maybeOf(context)
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+        SnackBar(content: Text(ref.read(stringsProvider).subKeepOne)));
+  return false;
+}
+
+/// Verna's main pool, the source none of the lists cover, with its own
+/// switch.
+class _PoolRow extends ConsumerWidget {
+  const _PoolRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    final c = context.verna;
+    final enabled = ref.watch(sourceSwitchesProvider.select((st) => st.poolOn));
+    final servers = ref.watch(configsProvider.select((st) => st.textConfigs));
+    final results = ref.watch(localTestResultsProvider);
+    var tested = 0;
+    var working = 0;
+    for (final server in servers) {
+      final result = results[server.id];
+      if (result == null) continue;
+      tested++;
+      if (result.works) working++;
+    }
+    final status = [
+      // Zero means "not fetched yet" here, not "empty".
+      servers.isEmpty ? s.subPoolHint : '${servers.length} ${s.subServers}',
+      if (tested > 0) '$working ${s.subOf} $tested ${s.subWorkHere}',
+    ].join('  ·  ');
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(15, 12, 8, 12),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: c.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  s.subPoolName,
+                  style: TextStyle(
+                    color: enabled ? c.textPrimary : c.textMuted,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  status,
+                  style: TextStyle(color: c.textMuted, fontSize: 11.5),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            value: enabled,
+            activeTrackColor: c.accent,
+            onChanged: (on) {
+              if (!on && !mayTurnOff(context, ref)) return;
+              ref.read(sourceSwitchesProvider.notifier).setPool(on);
+            },
           ),
         ],
       ),
@@ -332,6 +425,8 @@ class _SubscriptionRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
     final c = context.verna;
+    final enabled = !ref.watch(
+        sourceSwitchesProvider.select((st) => st.userOff.contains(sub.id)));
 
     final status = <String>[
       '${sub.uris.length} ${s.subServers}',
@@ -361,7 +456,7 @@ class _SubscriptionRow extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: c.textPrimary,
+                    color: enabled ? c.textPrimary : c.textMuted,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -380,6 +475,14 @@ class _SubscriptionRow extends ConsumerWidget {
                 ],
               ],
             ),
+          ),
+          Switch(
+            value: enabled,
+            activeTrackColor: c.accent,
+            onChanged: (on) {
+              if (!on && !mayTurnOff(context, ref)) return;
+              ref.read(sourceSwitchesProvider.notifier).setUser(sub.id, on);
+            },
           ),
           if (refreshing)
             const Padding(

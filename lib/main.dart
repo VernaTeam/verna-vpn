@@ -75,6 +75,14 @@ class _QuickTileHost {
 
   final ProviderContainer _container;
 
+  /// A tap on the tile asked for a connect that has not finished yet.
+  ///
+  /// The tile shows "searching" from the moment of the tap. Until the connect
+  /// actually starts, the tunnel is still idle, and publishing that would flip
+  /// the tile to Off for the seconds `restored` spends sending queued reports
+  /// (seven on the J7, 2026-11-10) before going back to searching.
+  bool _connectPending = false;
+
   void start() {
     QuickTile.attach(
       onConnectRequested: _onConnectRequested,
@@ -84,39 +92,52 @@ class _QuickTileHost {
     _container.listen<TunnelSnapshot>(
       tunnelSnapshotProvider,
       (_, next) => _publish(next),
-      fireImmediately: true,
     );
+    unawaited(_startup());
+  }
+
+  Future<void> _startup() async {
     // A tap that started this engine, or opened the app for consent, is
-    // waiting already.
-    unawaited(_onConnectRequested());
+    // waiting already. Without one, the tile just learns where things stand.
+    if (!await _onConnectRequested()) {
+      _publish(_container.read(tunnelSnapshotProvider));
+    }
   }
 
   void _publish(TunnelSnapshot snapshot) {
+    if (_connectPending && !snapshot.isBusy && !snapshot.isConnected) return;
     unawaited(QuickTile.publish(
       snapshot,
       busyLabel: _container.read(stringsProvider).statusSearching,
     ));
   }
 
-  Future<void> _onConnectRequested() async {
-    if (!await QuickTile.takeConnectRequest()) return;
+  /// Whether there was a tap waiting.
+  Future<bool> _onConnectRequested() async {
+    if (!await QuickTile.takeConnectRequest()) return false;
     final controller = _container.read(tunnelSnapshotProvider.notifier);
-    await controller.restored;
-    final tunnel = _container.read(tunnelSnapshotProvider);
-    if (tunnel.isConnected || tunnel.isBusy) {
-      // The tile switched itself to "searching" on the tap; put it right.
+    _connectPending = true;
+    try {
+      await controller.restored;
+      final tunnel = _container.read(tunnelSnapshotProvider);
+      if (tunnel.isConnected || tunnel.isBusy) return true;
+      // The screen that shows it, for whoever opens the app meanwhile.
+      _container.read(shellTabProvider.notifier).select(0);
+      await controller.retry();
+      final after = _container.read(tunnelSnapshotProvider);
+      if (after.phase == TunnelPhase.failed) {
+        final s = _container.read(stringsProvider);
+        unawaited(
+            QuickTile.toast('Verna VPN: ${failureTitle(s, after.failure)}'));
+      }
+    } finally {
+      _connectPending = false;
+      // The tile switched itself to "searching" on the tap, so whatever was
+      // sent last may not be what it shows; send the truth regardless.
       QuickTile.forgetPublished();
-      _publish(tunnel);
-      return;
+      _publish(_container.read(tunnelSnapshotProvider));
     }
-    // The screen that shows it, for whoever opens the app meanwhile.
-    _container.read(shellTabProvider.notifier).select(0);
-    await controller.retry();
-    final after = _container.read(tunnelSnapshotProvider);
-    if (after.phase == TunnelPhase.failed) {
-      final s = _container.read(stringsProvider);
-      unawaited(QuickTile.toast('Verna VPN: ${failureTitle(s, after.failure)}'));
-    }
+    return true;
   }
 }
 

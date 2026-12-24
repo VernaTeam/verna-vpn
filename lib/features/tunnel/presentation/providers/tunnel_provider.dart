@@ -14,6 +14,7 @@ import '../../data/network_status.dart';
 import '../../../reports/data/report_queue.dart';
 import '../../../telemetry/data/telemetry_sink.dart';
 import '../../../subscriptions/presentation/builtin_subscriptions_provider.dart';
+import '../../../subscriptions/presentation/source_switches_provider.dart';
 import '../../../subscriptions/presentation/user_subscriptions_provider.dart';
 import '../../domain/local_test.dart';
 import '../../domain/tunnel_snapshot.dart';
@@ -89,10 +90,10 @@ final countryConfigsProvider =
           maxAgeHours: 24,
           limit: 200,
         );
-    final off = ref.watch(builtInSubscriptionsProvider).disabled;
+    final allowed = ref.watch(sourceFilterProvider);
     return [
       for (final c in page.configs)
-        if (c.builtInSubId == null || !off.contains(c.builtInSubId)) c,
+        if (allowed(c)) c,
     ];
   },
 );
@@ -236,20 +237,29 @@ class TunnelController extends Notifier<TunnelSnapshot> {
       // rather than reporting that the list is unreachable.
       final mine = _userCandidates(country);
       final proven = _provenCandidates(country);
+      // The verified list is not filtered by source on the server; whatever
+      // the user switched off stays off here too. With the main pool off,
+      // the lists that are on stand in for it.
+      final allowed = ref.read(sourceFilterProvider);
+      final poolOn = ref.read(sourceSwitchesProvider).poolOn;
+      List<VpnConfig> fromLists(String? code) => poolOn
+          ? const []
+          : [
+              for (final c in ref.read(builtInConfigsProvider))
+                if (code == null || code.isEmpty || c.countryCode == code) c,
+            ];
       List<VpnConfig> configs;
       try {
         configs = await _fetchCandidates(repository, country);
       } catch (_) {
-        if (mine.isEmpty) rethrow;
+        if (mine.isEmpty && fromLists(country).isEmpty) rethrow;
         configs = const [];
       }
-      // The verified list is not filtered by source on the server; a list the
-      // user switched off stays off here too.
-      final off = ref.read(builtInSubscriptionsProvider).disabled;
       final searched = const CandidateSelector().select(
         [
           for (final c in configs)
-            if (c.builtInSubId == null || !off.contains(c.builtInSubId)) c,
+            if (allowed(c)) c,
+          ...fromLists(country),
         ],
         limit: _attempts,
         preferredCountry: country,
@@ -282,7 +292,8 @@ class TunnelController extends Notifier<TunnelSnapshot> {
           final elsewhere = const CandidateSelector().select(
             [
               for (final c in await _fetchCandidates(repository, null))
-                if (c.builtInSubId == null || !off.contains(c.builtInSubId)) c,
+                if (allowed(c)) c,
+              ...fromLists(null),
             ],
             limit: _attempts,
           );
@@ -297,7 +308,12 @@ class TunnelController extends Notifier<TunnelSnapshot> {
       // list: the service consults its own memory of what worked on this
       // network first, and that memory has no idea what the user just asked
       // for unless it is told.
-      await service.connect(candidates, preferredCountry: country);
+      final candidateIds = {for (final c in candidates) c.id};
+      await service.connect(
+        candidates,
+        preferredCountry: country,
+        allowRemembered: (c) => candidateIds.contains(c.id) || allowed(c),
+      );
       unawaited(ref.read(reportSinkProvider).flush());
     } catch (e) {
       state = state.copyWith(
@@ -355,7 +371,9 @@ class TunnelController extends Notifier<TunnelSnapshot> {
       ...ref.read(localTestResultsProvider.notifier).configById,
     }.values;
     final working = <({VpnConfig config, int ms})>[];
+    final allowed = ref.read(sourceFilterProvider);
     for (final config in pool) {
+      if (!allowed(config)) continue;
       final result = results[config.id];
       if (result == null || !result.works) continue;
       if (country != null &&

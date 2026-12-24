@@ -120,6 +120,40 @@ class CandidateSelector {
     return (host: combined.substring(0, colon), port: port);
   }
 
+  /// Ports Cloudflare proxies plain HTTP on.
+  static const Set<int> _plainHttpPorts = {80, 8080, 8880, 2052, 2082, 2086, 2095};
+
+  /// Whether this is vless with no transport security on a plain-HTTP port:
+  /// in practice a websocket fronted by Cloudflare, with its Host header sent
+  /// in the clear.
+  ///
+  /// The worst family the app tries. Phones in Iran, 2026-11-24 to 12-18:
+  /// 5.6% alive over 142 tunnel attempts, against 23-32% for vless REALITY.
+  /// Yet it was about 40% of vless attempts while only 12% of the pool,
+  /// because [TunnelService]'s TCP sweep orders by handshake time and these
+  /// shake hands with the nearest Cloudflare edge, not the server -- the
+  /// same trap as `ping_ms` above, one step later. The server sorts the
+  /// family last too (`transport_policy.py` in the config bot); this is the
+  /// app's half, so the sweep cannot pull it back to the front.
+  static bool isPlainHttpVless(VpnConfig config) {
+    if (config.type != VpnConfigType.vless) return false;
+    final endpoint = endpointOf(config);
+    if (endpoint == null || !_plainHttpPorts.contains(endpoint.port)) {
+      return false;
+    }
+    final uri = config.content ?? '';
+    final query = uri.split('#').first.split('?');
+    if (query.length < 2) return true; // no parameters: no security
+    final Map<String, String> params;
+    try {
+      params = Uri.splitQueryString(query.sublist(1).join('?'));
+    } on FormatException {
+      return false; // unreadable: leave its place alone
+    }
+    final security = (params['security'] ?? '').toLowerCase();
+    return security.isEmpty || security == 'none';
+  }
+
   /// `host:port` for deduplication, or null when the URI cannot be read.
   ///
   /// Deliberately tolerant: a config we cannot parse here is simply not

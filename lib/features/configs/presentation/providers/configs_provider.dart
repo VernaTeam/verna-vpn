@@ -4,6 +4,7 @@ import '../../data/config_api_client.dart';
 import '../../data/config_repository.dart';
 import '../../domain/vpn_config.dart';
 import '../../../subscriptions/presentation/builtin_subscriptions_provider.dart';
+import '../../../subscriptions/presentation/source_switches_provider.dart';
 import '../../../subscriptions/presentation/user_subscriptions_provider.dart';
 
 final apiClientProvider = Provider<ConfigApiClient>((_) => ConfigApiClient());
@@ -237,13 +238,11 @@ final configsProvider =
 final vernaTextConfigsProvider = Provider<List<VpnConfig>>((ref) {
   final pool = ref.watch(configsProvider.select((s) => s.textConfigs));
   final builtIn = ref.watch(builtInConfigsProvider);
-  final off = ref.watch(builtInSubscriptionsProvider.select((s) => s.disabled));
+  final allowed = ref.watch(sourceFilterProvider);
   final seen = <String>{};
   return [
     for (final c in [...pool, ...builtIn])
-      if (!(c.builtInSubId != null && off.contains(c.builtInSubId)) &&
-          seen.add(c.id))
-        c,
+      if (allowed(c) && seen.add(c.id)) c,
   ];
 });
 

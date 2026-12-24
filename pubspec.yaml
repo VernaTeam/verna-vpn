@@ -36,7 +36,7 @@ publish_to: 'none'
 #
 # Keep the version name equal to kAppVersion in lib/core/app_version.dart: the
 # in-app update check compares it against the newest GitHub tag.
-version: 2.0.0+39026
+version: 2.0.1+42028
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
