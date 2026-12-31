@@ -3,7 +3,7 @@
 /// Three steps: bytes under a kilobyte, kilobytes under a megabyte, then
 /// megabytes. "1200 KB/s" is four digits a reader has to parse; "1.2 MB/s" is
 /// read at a glance, which is the whole job of a number on a card nobody is
-/// studying. Asked for by Meysam on 2026-10-07.
+/// studying. Asked for by the owner on 2026-10-07.
 ///
 /// It was fixed at KB/s for a week, because a unit that changed under a number
 /// animating sixty times a second was unreadable. The animation was the fault

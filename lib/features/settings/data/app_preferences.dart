@@ -22,7 +22,7 @@ class AppPreferences {
 
   /// Send which of Verna's servers worked from this phone, anonymously, so the
   /// bot can push broken ones down for everyone. On by default -- decided by
-  /// Meysam on 2026-09-14 -- because with few users, opt-in would collect
+  /// the owner on 2026-09-14 -- because with few users, opt-in would collect
   /// almost nothing; the user can switch it off in Settings.
   final bool shareResults;
 

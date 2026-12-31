@@ -85,3 +85,6 @@ HANDOFF-*.md
 *.bak
 *.bak-*
 *.orig
+
+# Internal design notes, kept on disk only.
+docs/plans/

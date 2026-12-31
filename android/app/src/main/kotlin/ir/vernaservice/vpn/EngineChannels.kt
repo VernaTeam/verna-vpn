@@ -350,7 +350,7 @@ class EngineChannels(context: Context) {
  * Connecting is Dart's work -- picking a server, verifying the tunnel -- and
  * the only engine used to be the one MainActivity made, so a tap on the tile
  * had to open the app. Other VPN apps connect from the tile without showing
- * anything, and Meysam asked for the same on 2026-11-09.
+ * anything, and the owner asked for the same on 2026-11-09.
  *
  * It runs the app's own `main()`. With no view attached, no widget is built;
  * the tile's handlers in `main()` work without one. Cached under [ID] so that

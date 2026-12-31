@@ -98,7 +98,7 @@ class _LocationsScreenState extends ConsumerState<LocationsScreen> {
                 ),
                 // It already refreshed both halves -- the country list from
                 // the server and the pings from this phone -- but it said so
-                // nowhere, and the test takes a minute. Meysam, 2026-10-13:
+                // nowhere, and the test takes a minute. the owner, 2026-10-13:
                 // "that refresh button does nothing". It did; it just worked
                 // in silence, which from the outside is the same thing.
                 _TestButton(
@@ -287,7 +287,7 @@ class _LocationsScreenState extends ConsumerState<LocationsScreen> {
   /// which is by how many servers it holds, and the pings this phone had
   /// measured were drawn onto rows without ever moving them. So a country
   /// with 633 ms sat above one with 125 ms, and countries with no ping at all
-  /// sat above every measured one -- which is what Meysam kept reporting, and
+  /// sat above every measured one -- which is what the owner kept reporting, and
   /// what I kept fixing on the wrong screen: the sort I added on 2026-10-13
   /// was the one *inside* a country, not this.
   ///
@@ -552,7 +552,7 @@ class _CountryRow extends StatelessWidget {
               label: strings.allServersIn(name),
               // 48x48, which is Android's minimum for a thing a finger is
               // meant to hit. It was 32x40 -- measured on the J7 as 84x105
-              // physical pixels at 2.625x -- and Meysam reported exactly what
+              // physical pixels at 2.625x -- and the owner reported exactly what
               // that predicts: hard to land on. The faint disc is there for
               // the same reason; a bare chevron at the edge of a tappable row
               // does not read as a separate button, so people aimed at the
@@ -671,7 +671,7 @@ class _SignalBars extends StatelessWidget {
 // chevron. Removed 2026-10-13: both rows already turn their surface and their
 // border to the accent colour when selected, so the tick repeated something
 // the row had already said -- and it sat hard against the chevron, which is
-// what Meysam noticed. The row's own colour is the indicator now.
+// what the owner noticed. The row's own colour is the indicator now.
 //
 // Screen readers are told through Semantics(selected:) on the row instead,
 // which is what that flag is for; they never depended on the drawing.
@@ -719,7 +719,7 @@ class CountryServersScreen extends ConsumerWidget {
         elevation: 0,
         title: Text(name, style: const TextStyle(fontSize: 17)),
         // The same manual test as the locations list, scoped to this country.
-        // Asked for by Meysam on 2026-10-13: open Germany, test it yourself,
+        // Asked for by the owner on 2026-10-13: open Germany, test it yourself,
         // take whichever answered. Re-measuring rows that already have a
         // number is the point -- a server that worked ten minutes ago is a
         // claim about ten minutes ago.
@@ -787,7 +787,7 @@ class CountryServersScreen extends ConsumerWidget {
 /// behind the Home screen, and it works through it in runs of four hundred
 /// that any connect cancels. A country opened from Locations is therefore
 /// usually a screen of rows that say "Not tested" -- which is exactly what
-/// Meysam asked about on 2026-10-07: thousands of configs and a handful of
+/// the owner asked about on 2026-10-07: thousands of configs and a handful of
 /// numbers.
 ///
 /// This asks the same question for the rows actually on screen, which is a

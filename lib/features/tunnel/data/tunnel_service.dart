@@ -151,7 +151,7 @@ class TunnelService {
   /// from a cold sweep -- which is how "the first connection is fast and the
   /// one after a disconnect is slow" happened.
   ///
-  /// **It is no longer the ASN alone** (Meysam, 2026-10-07: rank by operator).
+  /// **It is no longer the ASN alone** (the owner, 2026-10-07: rank by operator).
   /// An ASN comes back empty from most Iranian networks -- that is why reports
   /// carry MCC+MNC at all -- so the key fell to `unknown` for exactly the
   /// users the app exists for, and Irancell, MCI and a home Wi-Fi all shared
@@ -738,7 +738,7 @@ class TunnelService {
       // outlives it -- and this used to adopt it as a connection. The egress
       // read further down then went out over the ordinary network, succeeded,
       // and the app sat there saying Protected with no server, no ping, no
-      // country on the map and no key in the status bar. Meysam caught it with
+      // country on the map and no key in the status bar. the owner caught it with
       // a screenshot on 2026-10-07: "it shows connected without being
       // connected".
       //
@@ -1105,7 +1105,7 @@ class TunnelService {
       // They used to be tried first, one by one, with no probe: fast, and it
       // meant automatic mode went back to the same server every time for as
       // long as that server kept working, however much better the rest of the
-      // list had become since. Meysam asked (2026-09-14) that the fastest win.
+      // list had become since. the owner asked (2026-09-14) that the fastest win.
       //
       // So they lead the shortlist and are probed in the same batch as the
       // best of everything else -- the phone's own proven servers come first
@@ -1321,7 +1321,7 @@ class TunnelService {
     // again, with a twelve second budget, was asking the same question twice
     // and charging the user for it: measured on an A54, seven seconds between
     // "Tunnel up" and "Connected", all of it with the VPN key showing in the
-    // status bar for a connection the app had not claimed yet. Meysam has
+    // status bar for a connection the app had not claimed yet. the owner has
     // raised that key twice.
     //
     // So the tunnel is asked the one thing the proxy could not answer -- does
@@ -1518,7 +1518,7 @@ class TunnelService {
   /// grouped: twenty consecutive rows are usually one or two countries. So
   /// Locations filled in at roughly **one country per batch**. Measured on a
   /// J7 from a cold start on 2026-10-13: first country at 45s, three at 64s,
-  /// five at 118s -- about five minutes to fill fifteen, which is what Meysam
+  /// five at 118s -- about five minutes to fill fifteen, which is what the owner
   /// reported ("I was in Locations for five minutes").
   ///
   /// Taking one server from each country in turn means the first batch lands
@@ -2169,7 +2169,7 @@ class TunnelService {
   /// resolver as the tunnel, reached through a local port instead of a TUN.
   ///
   /// This is what lets a candidate be checked before Android is asked for a
-  /// VPN interface. Meysam, 2026-09-29: the key in the status bar means "a
+  /// VPN interface. the owner, 2026-09-29: the key in the status bar means "a
   /// VPN is up" in every other app, and Verna was showing it while it was
   /// still looking for a server.
   String _checkConfig(Map<String, dynamic> outbound) {

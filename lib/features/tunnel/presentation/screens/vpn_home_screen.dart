@@ -305,7 +305,7 @@ class _AuraHeader extends StatelessWidget {
             // It used to be `aura + well + _at(16, 6, t)`, two numbers tuned
             // for the open header. Collapsed, that left 5 px above the line
             // and 18 below, so the status hugged the button and crowded the
-            // location card's title -- Meysam, 2026-09-30, with the line
+            // location card's title -- the owner, 2026-09-30, with the line
             // circled. Measuring from the ring's own bottom edge to the
             // bottom of the header and centring in between gives an even gap
             // at both ends, at any point of the collapse, and leaves the open
@@ -381,7 +381,7 @@ class _AuraRings {
           ),
         // The domes stay the handoff's navy; only the halo changes.
         //
-        // Meysam asked for the amber to carry the same weight as the teal and
+        // the owner asked for the amber to carry the same weight as the teal and
         // the rose, whose glows sit at .9 and .75 against the design's .55.
         // Amber domes were tried and were too much -- "the yellow light and
         // its halo are a bit heavy" -- because a lit dome covers a third of
@@ -919,7 +919,7 @@ class _MapCard extends ConsumerWidget {
     //
     // It used to switch to the chosen country as soon as one was picked,
     // while the callout underneath still read "Your IP" with the user's own
-    // address -- a Dutch flag over an Iranian address, which Meysam caught on
+    // address -- a Dutch flag over an Iranian address, which the owner caught on
     // 2026-10-05. The heading and the address have to describe the same place.
     // The chosen country is already named in the card directly above this one,
     // so the map says the thing nothing else says: this is you, now.
@@ -1234,7 +1234,7 @@ class _MiniCard extends StatelessWidget {
             //
             // They used to size themselves: each row was paired by an
             // IntrinsicHeight and the two rows ended up different heights,
-            // which Meysam saw immediately -- «دوتا مربع بالا با دوتا مربع
+            // which the owner saw immediately -- «دوتا مربع بالا با دوتا مربع
             // پایین سایزش برابر نیست». Every body now gets the same box and
             // lays itself out inside it.
             SizedBox(height: bodyHeight, child: child),
@@ -1332,7 +1332,7 @@ class _ProtectedBody extends StatelessWidget {
 /// Down and up, each with its unit, over a line of the last half-minute.
 ///
 /// It used to be two bare numbers in kilobytes with no unit on them, which
-/// told the reader a quantity and not what of -- Meysam, 2026-09-30: "فقط عدد
+/// told the reader a quantity and not what of -- the owner, 2026-09-30: "فقط عدد
 /// نشون میده و معلوم نیست چیه". Now each rate carries a direction and a unit
 /// that scales with it, and the strip underneath shows where those numbers
 /// have just been, which is what makes a live reading worth looking at.

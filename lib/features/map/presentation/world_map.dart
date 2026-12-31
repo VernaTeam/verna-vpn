@@ -129,7 +129,7 @@ class WorldMap extends StatefulWidget {
 ///
 /// `own` is where the user is right now, shown before a tunnel and while one
 /// is being built. It needs its own entry because `idle` paints the country
-/// in the land colour -- invisible, which is what Meysam saw on 2026-09-30 --
+/// in the land colour -- invisible, which is what the owner saw on 2026-09-30 --
 /// and because none of the other three is honest about it: cyan claims
 /// protection, amber claims a plan, rose claims a failure.
 enum MapHighlight { idle, own, pending, connected, failed }

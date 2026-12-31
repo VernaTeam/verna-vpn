@@ -75,7 +75,7 @@ final verifiedCountriesProvider =
 /// hundred rows spread across every country. So a row promising "73 verified
 /// servers" -- a number that comes from the server -- opened onto four,
 /// because four was all of that country the pool happened to be carrying.
-/// Meysam, 2026-10-13, on Serbia: 73 on the row, 4 inside, none working.
+/// the owner, 2026-10-13, on Serbia: 73 on the row, 4 inside, none working.
 ///
 /// Fetching the country directly makes the promise true, and it is the same
 /// call the connect path makes.
@@ -280,7 +280,7 @@ class TunnelController extends Notifier<TunnelSnapshot> {
       // A chosen country used to be the end of the list. If none of its
       // servers carried traffic the connect failed, while hundreds of working
       // ones sat in other countries -- the same cliff a hand-picked server
-      // had before 1.0.6, one level up. Meysam asked for this on 2026-10-13
+      // had before 1.0.6, one level up. the owner asked for this on 2026-10-13
       // after Japan failed, with one condition: say so.
       //
       // Every server in the asked-for country is tried first, all of them, so
@@ -363,7 +363,7 @@ class TunnelController extends Notifier<TunnelSnapshot> {
     // Everything this phone has measured, not just the pool. A server proven
     // inside a country's own screen is not a pool row, so it used to be
     // invisible here: the country's row showed its ping and the connect went
-    // somewhere else entirely, which is exactly what Meysam saw with Armenia
+    // somewhere else entirely, which is exactly what the owner saw with Armenia
     // on 2026-10-13. The pool still provides the configs tested before this
     // map existed.
     final pool = <String, VpnConfig>{

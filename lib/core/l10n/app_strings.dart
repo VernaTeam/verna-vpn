@@ -381,7 +381,7 @@ class S {
   String get statusProtected => _t('محافظت روشن', 'Protected');
   String get statusNotProtected => _t('محافظت خاموش', 'Not protected');
   String get statusDisconnecting => _t('در حال قطع', 'Disconnecting');
-  // Latin in both languages, with the colon Meysam asked for on 2026-09-30:
+  // Latin in both languages, with the colon the owner asked for on 2026-09-30:
   // these label an address, and an address is read left to right whatever the
   // rest of the screen is doing.
   String get vpnIpLabel => 'VPN IP :';
@@ -485,7 +485,7 @@ class S {
       _t('نسخه $version منتشر شده', 'Version $version is available');
   // One line, in both languages. The dialog used to explain the whole
   // mechanism -- which file, which browser, whose job the install is -- and
-  // Meysam cut it on 2026-09-30: the buttons already say what happens.
+  // the owner cut it on 2026-09-30: the buttons already say what happens.
   String updateBody(String version) =>
       'Verna VPN $version is available on GitHub.';
   String get whatsNew => _t('چه چیزی تازه است', "What's new");

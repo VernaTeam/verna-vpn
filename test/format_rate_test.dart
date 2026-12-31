@@ -32,7 +32,7 @@ void main() {
 
     test('a megabyte is 1.2 MB/s, never 1200 KB/s', () {
       expect(formatRate(1024 * 1024), (value: '1.0', unit: 'MB/s'));
-      // The case Meysam named: 1200 KB/s should read as 1.2 MB/s.
+      // The case the owner named: 1200 KB/s should read as 1.2 MB/s.
       expect(formatRate(1200 * 1024), (value: '1.2', unit: 'MB/s'));
       expect(formatRate(9 * 1024 * 1024), (value: '9.0', unit: 'MB/s'));
     });

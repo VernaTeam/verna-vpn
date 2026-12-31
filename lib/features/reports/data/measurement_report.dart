@@ -98,7 +98,7 @@ class MeasurementReport {
   final String transport;
 
   /// MCC+MNC of the mobile network ("43235" Irancell, "43211" MCI), only when
-  /// [transport] is `cellular`. Meysam's decision (2026-09-14): which operator
+  /// [transport] is `cellular`. the owner's decision (2026-09-14): which operator
   /// a server works best on. ASN usually comes back empty from Iranian
   /// networks, so this is the operator's only reliable source on mobile data.
   /// Never on Wi-Fi, where the SIM's operator did not carry the measurement.

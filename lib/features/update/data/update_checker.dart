@@ -15,7 +15,7 @@ import '../domain/app_release.dart';
 /// the release, picks the file that matches the phone, and hands the link to
 /// the browser. Nothing is downloaded inside the app and nothing is installed
 /// by it. An app that fetches and opens an APK by itself is asking to be
-/// trusted with exactly the mechanism malware wants, and Meysam asked for the
+/// trusted with exactly the mechanism malware wants, and the owner asked for the
 /// browser on 2026-09-30.
 class UpdateChecker {
   const UpdateChecker._();
@@ -114,7 +114,7 @@ class UpdateChecker {
   /// the block gets the generic line instead, which is what it would have
   /// deserved anyway.
   ///
-  /// **What goes in the block** (Meysam, 2026-10-07, after 1.0.4 shipped three
+  /// **What goes in the block** (the owner, 2026-10-07, after 1.0.4 shipped three
   /// lines explaining itself): only a change the user would notice and care
   /// about -- a new feature, something that now works where it did not, a
   /// different way of using the app. Bug fixes and cosmetic work are not

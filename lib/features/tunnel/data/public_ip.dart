@@ -11,7 +11,7 @@ import 'network_status.dart';
 ///
 /// The connect screen used to name an address only while connected, so the
 /// card read "Germany" with nothing under it beforehand and the user had no
-/// way to see what the tunnel actually changed. Meysam, 2026-09-30: show the
+/// way to see what the tunnel actually changed. the owner, 2026-09-30: show the
 /// user's own IP before, the VPN's after -- and then: it shows the address
 /// but not the place.
 class PublicIp {

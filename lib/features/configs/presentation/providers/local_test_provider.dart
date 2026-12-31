@@ -48,7 +48,7 @@ class LocalTestController extends Notifier<Map<String, LocalTest>> {
   /// the app's own pool. That broke the moment a country's detail screen
   /// started fetching its own servers (2026-10-13): those configs are not in
   /// the pool, so the countries list could not see their results. France
-  /// showed no ping outside and two inside -- Meysam spotted it immediately.
+  /// showed no ping outside and two inside -- the owner spotted it immediately.
   ///
   /// Keeping the country beside the result makes the two screens agree
   /// whatever path measured the row.
@@ -65,7 +65,7 @@ class LocalTestController extends Notifier<Map<String, LocalTest>> {
   /// its own servers, so a row proven *there* was not in the pool and could
   /// not be found -- which meant the connect never promoted it.
   ///
-  /// Meysam, 2026-10-13: Armenia showed a ping under 200 ms, connecting went
+  /// the owner, 2026-10-13: Armenia showed a ping under 200 ms, connecting went
   /// to Canada, and only a manual test inside the country made it work. The
   /// number on the row came from a server the connect could not see.
   final Map<String, VpnConfig> _testedConfigs = {};
